@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paddy Cultivation Knowledge Hub - धान की खेती</title>
+    <style>
+        :root {
+            --primary-color: #2e7d32;
+            --primary-light: #e8f5e9;
+            --accent-color: #f57c00;
+            --text-dark: #263238;
+            --text-light: #607d8b;
+            --bg-main: #f9fbe7;
+            --card-bg: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-dark);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            background: linear-gradient(135deg, var(--primary-color), #1b5e20);
+            color: white;
+            padding: 30px 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .search-container {
+            max-width: 600px;
+            margin: 0 auto 30px auto;
+            position: relative;
+        }
+
+        .search-container input {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 1.1rem;
+            border: 2px solid var(--primary-color);
+            border-radius: 50px;
+            outline: none;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+
+        .search-container input:focus {
+            box-shadow: 0 4px 20px rgba(46, 125, 50, 0.2);
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-left: 5px solid var(--primary-color);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.04);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+        }
+
+        .topic-tag {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: var(--accent-color);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .card h3 {
+            font-size: 1.15rem;
+            color: var(--primary-color);
+            margin-bottom: 12px;
+            border-bottom: 1px dashed #e0e0e0;
+            padding-bottom: 6px;
+        }
+
+        .lang-section {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 6px;
+        }
+
+        .lang-en {
+            background-color: #fafafa;
+            border-left: 3px solid #b0bec5;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .lang-hi {
+            background-color: var(--primary-light);
+            border-left: 3px solid var(--primary-color);
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .lang-label {
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: var(--text-light);
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .no-results {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 40px;
+            font-size: 1.2rem;
+            color: var(--text-light);
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            header h1 { font-size: 1.6rem; }
+            body { padding: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>धान की खेती (Paddy Cultivation Guide)</h1>
+        <p>त्वरित पॉइंट-टू-पॉइंट कृषि निर्देशिका (Kharif Crops)</p>
+    </header>
+
+    <div class="search-container">
+        <input type="text" id="searchInput" placeholder="विषय, रोग, कीट या बीज दर खोजें (Search here)...">
+    </div>
+
+    <div class="grid-container" id="knowledgeGrid">
+        <!-- No Results Wrapper -->
+        <div class="no-results" id="noResults">कोई परिणाम नहीं मिला। कृपया कुछ और खोजें।</div>
+
+        <!-- Cards will be dynamically injected by JS for clean maintenance, or directly listed -->
+    </div>
+
+    <script>
+        // वैज्ञानिक रूप से व्यवस्थित डेटा ऑब्जेक्ट
+        const paddyData = [
+            {
+                tag: "Seeds Availability",
+                info: "Information about availability of paddy seeds",
+                en: "Sir, visit your local government seed store or district Krishi Vigyan Kendra (KVK) to get quality paddy seeds.",
+                hi: "श्रीमान जी, धान के बीज प्राप्त करने हेतु अपने राजकीय बीज गोदाम या जिले के कृषि विज्ञान केंद्र (KVK) से संपर्क करें।"
+            },
+            {
+                tag: "Basmati Seed Rate",
+                info: "Information about seed rate & spacing of Basmati paddy",
+                en: "Sir, use 25-30 kg/ha seeds. Maintain spacing of 20 cm row-to-row and 10-15 cm plant-to-plant during transplanting.",
+                hi: "श्रीमान जी, बासमती हेतु 25-30 kg/ha बीज लें। रोपाई में कतार से कतार 20 सेमी व पौधे से पौधे की दूरी 10-15 सेमी रखें।"
+            },
+            {
+                tag: "Direct Sowing",
+                info: "Information about direct sowing of paddy",
+                en: "Sir, seed rate: Drum seeder 20 kg/acre, Broadcasting 40 kg/acre. Sow 90-110 days varieties from mid-June to first week of July.",
+                hi: "श्रीमान जी, सीधी बुवाई बीज दर: ड्रम सीडर 20 kg/एकड़, छिटकवा 40 kg/एकड़। जून मध्य से जुलाई प्रथम सप्ताह तक बुवाई करें।"
+            },
+            {
+                tag: "Nursery Seed Rate",
+                info: "Information about seed rate of paddy nursery",
+                en: "Sir, seed rate per acre: Hybrid- 6 kg, Fine- 12 kg, Medium- 14 kg, Coarse- 16 kg. Direct sow: 20 kg, Broadcast: 40 kg.",
+                hi: "श्रीमान जी, प्रति एकड़ बीज: हाइब्रिड- 6kg, महीन- 12kg, मध्यम- 14kg, मोटा- 16kg। सीधी बुवाई: 20kg, छिटकवा: 40kg।"
+            },
+            {
+                tag: "Zaid Season",
+                info: "Information about Zaid season paddy",
+                en: "Sir, sow nursery from late Feb to first week of March. Recommended varieties: Narendra 118, 97, Pant Dhan 12, Saket 4.",
+                hi: "श्रीमान जी, जायद में धान की नर्सरी फरवरी के अंतिम सप्ताह से मार्च के प्रथम सप्ताह तक डालें। प्रजातियां: नरेंद्र 118, 97, पंत 12।"
+            },
+            {
+                tag: "Chemical Treatment",
+                info: "Information about chemical seed treatment",
+                en: "Sir, dissolve 4g Streptomycin + Tetracycline in 100L water for 25kg seed. Soak overnight, dry in shade before sowing.",
+                hi: "श्रीमान जी, 25kg बीज हेतु 4g स्ट्रेप्टोमाइसिन को पानी में घोलकर 12 घंटे pijobhikoen, फिर छाया में सुखाकर शाम को नर्सरी डालें।"
+            },
+            {
+                tag: "Biological Treatment",
+                info: "Information about biological treatment",
+                en: "Sir, treat seeds with Trichoderma viride @ 4g/kg. For soil, mix 1kg Trichoderma in 30-35kg FYM per acre before final plowing.",
+                hi: "श्रीमान जी, 4g/kg ट्राइकोडर्मा से बीज शोधन करें। भूमि शोधन हेतु 1kg ट्राइकोडर्मा को 30-35kg गोबर खाद में मिलाकर खेत में डालें।"
+            },
+            {
+                tag: "Salt Treatment",
+                info: "Information about salt seed treatment",
+                en: "Sir, mix 100g salt/L water. Float & discard light seeds. Wash heavy, sunken seeds 3-4 times with fresh water before sowing.",
+                hi: "श्रीमान जी, 100g नमक/लीटर पानी में बीज डालें। तैरते बीज फेंक दें और डूबे बीजों को साफ पानी से 3-4 बार धोकर इस्तेमाल करें।"
+            },
+            {
+                tag: "Varieties",
+                info: "Information about hybrid & aromatic paddy varieties",
+                en: "Sir, Hybrids: Pant Sankar 1, ProAgro 6444 Gold. Basmati: Pusa Basmati 1692, 1728, 1847. (PB 1692 yields 20-24 quintal/acre).",
+                hi: "श्रीमान जी, हाइब्रिड: पंत संकर 1, प्रो एग्रो 6444। बासमती: पूसा बासमती 1692 (उपज: 20-24 कुंतल/एकड़, अवधि: 110-115 दिन), 1847।"
+            },
+            {
+                tag: "Special Conditions",
+                info: "Information about paddy varieties for special conditions",
+                en: "Sir, Usar fields: Usar 1, CSR 10. Waterlogged: MTU 7029, Jalmagn. Unirrigated/Drought: Narendra 118, Sukha Samrat. Kalanamak: 1638.",
+                hi: "श्रीमान जी, ऊसर: ऊसर 1, सीएसार 10। जलभराव: एमटीयू 7029, जलमग्न। असिंचित: सूखा सम्राट, नरेंद्र 118। बौनी कालानमक: पूसा 1638।"
+            },
+            {
+                tag: "Nursery Fertilizer",
+                info: "Information about fertilizer in paddy nursery",
+                en: "Sir, per 400 sq m nursery: Apply 4 kg DAP + 7 kg Urea for normal paddy. For Basmati, use 9 kg Ammonium Sulfate + 8 kg SSP + 4 kg Urea.",
+                hi: "श्रीमान जी, 400 वर्ग मी नर्सरी हेतु: सामान्य धान में 4kg DAP + 7kg यूरिया दें। बासमती में 9kg अमोनियम सल्फेट + 8kg SSP + 4kg यूरिया दें।"
+            },
+            {
+                tag: "Main Field Fertilizer",
+                info: "Information about fertilizer dose in main field",
+                en: "Sir, per acre: Normal- 110kg Urea, 52kg DAP, 40kg MOP. Basmati- 75kg Urea, 35kg DAP, 20kg MOP. Apply 10-12kg Zinc Sulfate at land prep.",
+                hi: "श्रीमान जी, प्रति एकड़: सामान्य- 110kg यूरिया, 52kg DAP, 40kg पोटाश। बासमती- 75kg यूरिया, 35kg DAP, 20kg पोटाश। 10-12kg जिंक सल्फेट दें।"
+            },
+            {
+                tag: "Top Dressing",
+                info: "Information about top dressing & yellowing in paddy",
+                en: "Sir, 1st Top Dressing: 35kg Urea + 5kg Zinc (33%) + 10kg Sagarika/acre. For yellowing, spray NPK 19:19:19 @ 10g + Sagarika @ 2ml/L.",
+                hi: "श्रीमान जी, प्रथम टॉप ड्रेसिंग: 35kg यूरिया + 5kg जिंक + 10kg सागरिका/एकड़। पीलापन हेतु NPK 19:19:19 @ 10g/L का छिड़काव करें।"
+            },
+            {
+                tag: "Irrigation",
+                info: "Information about irrigation management in paddy",
+                en: "Sir, maintain 5cm water for 1 week post-transplant, during tillering, panicle initiation, flowering, and grain filling stages.",
+                hi: "श्रीमान जी, रोपाई के बाद 1 सप्ताह तक तथा कल्ले फूटते, बाली निकलने, फूल खिलने व दाना भरते समय खेत में 5 सेमी पानी रखें।"
+            },
+            {
+                tag: "Nursery Weed",
+                info: "Information about weed control in nursery",
+                en: "Sir, Pre-emergence (2-3 days): Pretilachlor 30.7% EC @ 50ml/400 sq m with sand. Post-emergence (10-12 days): Bispyribac-sodium @ 1ml/3L.",
+                hi: "श्रीमान जी, उगने से पहले (2-3 दिन): प्रेटिलाक्लोर 50ml/400 वर्ग मी बालू में मिलाएं। उगने बाद (10-12 दिन): बिस्पायरीबैक-सोडियम 1ml/3L छिड़कें।"
+            },
+            {
+                tag: "Field Weed",
+                info: "Information about weed control in main field",
+                en: "Sir, Pre-emergence: Pretilachlor 50% EC @ 500ml/acre within 4 days. Post-emergence: Bispyribac-sodium 10% SC @ 80ml/acre in 200L water.",
+                hi: "श्रीमान जी, बुवाई/रोपाई बाद: प्रेटिलाक्लोर 500ml/एकड़ 4 दिन के अंदर दें। बाद में: बिस्पायरीबैक-सोडियम 80ml/एकड़ 200L पानी में छिड़कें।"
+            },
+            {
+                tag: "Nursery Disease",
+                info: "Information about nursery diseases control",
+                en: "Sir, Khaira: Spray 2g Zinc (33%) + 10g Urea/L water. Bakanae: Treat seed with Thiram/Carbendazim @ 2g/kg. Whitening: 3g Ferrous Sulfate/L.",
+                hi: "श्रीमान जी, खैरा: 2g जिंक + 10g यूरिया/L छिड़कें। बकानी: 2g कार्बेन्डाजिम/kg से बीज उपचार करें। पीलापन: 3g फेरस सल्फेट/L छिड़कें।"
+            },
+            {
+                tag: "Main Field Disease",
+                info: "Information about disease control in main field",
+                en: "Sir, Blast: Tricyclazole @ 150g/acre. False Smut: Propiconazole @ 200ml/acre. Blight: Copper Oxychloride 400g + Streptomycin 5g/acre.",
+                hi: "श्रीमान जी, ब्लास्ट: ट्राइसाइक्लाजोल 150g/एकड़। फॉल्स स्मट: प्रोपिकोनाजोल 200ml/एकड़। जीवाणु झुलसा: कॉपर ऑक्सीक्लोराइड 400g + स्ट्रेप्टोमाइसिन 5g।"
+            },
+            {
+                tag: "Insects (Borer/Folder)",
+                info: "Information about stem borer & leaf folder control",
+                en: "Sir, for Stem Borer/Leaf Folder: Spray Chlorantraniliprole 18.5% SC @ 70ml/acre or apply Cartap Hydrochloride 4G granules @ 10kg/acre.",
+                hi: "श्रीमान जी, तना बेधक/पत्ती लपेटक हेतु: क्लोरैंट्रानिलिप्रोल 70ml/एकड़ का छिड़काव करें या कार्टाप हाइड्रोक्लोराइड 4G @ 10kg/एकड़ डालें।"
+            },
+            {
+                tag: "Insects (Gundhi/BPH)",
+                info: "Information about Gundhi bug & BPH control",
+                en: "Sir, Gundhi Bug: Spray Imidacloprid + Lambda @ 120ml/acre or dust Methyl Parathion @ 10kg/acre. BPH: Spray Buprofezin 25% SC @ 300ml/acre.",
+                hi: "श्रीमान जी, गंधी कीट: इमिडाक्लोप्रिड+लैम्ब्डा 120ml/एकड़ छिड़कें या मिथाइल पैराथियान 10kg बुरकें। भूरा फुदका: बुप्रोफेजिन 300ml/एकड़ दें।"
+            }
+        ];
+
+        const grid = document.getElementById('knowledgeGrid');
+        const searchInput = document.getElementById('searchInput');
+        const noResults = document.getElementById('noResults');
+
+        // कार्ड रेंडर करने का फंक्शन
+        function renderCards(data) {
+            // बची हुई पुरानी कार्ड्स हटाएं (no-results छोड़कर)
+            const cards = grid.querySelectorAll('.card');
+            cards.forEach(card => card.remove());
+
+            if(data.length === 0) {
+                noResults.style.display = 'block';
+                return;
+            }
+            noResults.style.display = 'none';
+
+            data.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <span class="topic-tag">${item.tag}</span>
+                    <h3>${item.info}</h3>
+                    <div class="lang-section lang-en">
+                        <span class="lang-label">ENGLISH</span>
+                        ${item.en}
+                    </div>
+                    <div class="lang-section lang-hi">
+                        <span class="lang-label">HINDI</span>
+                        ${item.hi}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // लाइव सर्च फ़िल्टर
+        searchInput.addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            const filtered = paddyData.filter(item => 
+                item.info.toLowerCase().includes(term) || 
+                item.en.toLowerCase().includes(term) || 
+                item.hi.toLowerCase().includes(term) ||
+                item.tag.toLowerCase().includes(term)
+            );
+            renderCards(filtered);
+        });
+
+        // इनिशियल लोड पर सभी कार्ड्स दिखाएं
+        renderCards(paddyData);
+    </script>
+</body>
+</html>
